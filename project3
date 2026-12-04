@@ -1,0 +1,112 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <cctype>
+#include <limits>
+using namespace std;
+
+string choiceName(char c) {
+    switch (c) {
+        case 'r': return "Rock";
+        case 'p': return "Paper";
+        case 's': return "Scissors";
+        default:  return "Unknown";
+    }
+}
+
+char getComputerChoice() {
+    int r = rand() % 3;
+    switch (r) {
+        case 0:  return 'r';
+        case 1:  return 'p';
+        default: return 's';
+    }
+}
+
+char getPlayerChoice() {
+    char c;
+    while (true) {
+        cout << "Enter move ('r' = Rock, 'p' = Paper, 's' = Scissors): ";
+        cin >> c;
+        c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+
+        if (c == 'r' || c == 'p' || c == 's') {
+            return c;
+        }
+        cout << "Invalid choice! Please enter 'r', 'p', or 's'.\n";
+    }
+}
+
+int determineWinner(char player, char computer) {
+    if (player == computer) {
+        return 0;
+    }
+
+    if ((player == 'r' && computer == 's') ||
+        (player == 'p' && computer == 'r') ||
+        (player == 's' && computer == 'p')) {
+        return 1;
+    }
+
+    return -1;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    srand(static_cast<unsigned int>(time(nullptr)));
+
+    int rounds;
+    cout << "How many rounds would you like to play? ";
+    while (!(cin >> rounds) || rounds <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Please enter a valid positive number of rounds: ";
+    }
+
+    int playerScore = 0;
+    int computerScore = 0;
+    int draws = 0;
+
+    for (int round = 1; round <= rounds; round++) {
+        cout << "\n--- Round " << round << " of " << rounds << " ---\n";
+
+        char player = getPlayerChoice();
+        char computer = getComputerChoice();
+
+        cout << "You chose: " << choiceName(player)
+             << " | Computer chose: " << choiceName(computer) << "\n";
+
+        int result = determineWinner(player, computer);
+        if (result == 1) {
+            cout << "You win this round!\n";
+            playerScore++;
+        } else if (result == -1) {
+            cout << "Computer wins this round!\n";
+            computerScore++;
+        } else {
+            cout << "This round is a draw!\n";
+            draws++;
+        }
+
+        cout << "Running Score -> Player: " << playerScore
+             << " | Computer: " << computerScore
+             << " | Draws: " << draws << "\n";
+    }
+
+    cout << "\n========== Final Result ==========\n";
+    cout << "Player Final Score: " << playerScore << "\n";
+    cout << "Computer Final Score: " << computerScore << "\n";
+    cout << "Total Draws: " << draws << "\n";
+
+    if (playerScore > computerScore) {
+        cout << "Overall Winner: Player!\n";
+    } else if (computerScore > playerScore) {
+        cout << "Overall Winner: Computer!\n";
+    } else {
+        cout << "Overall Result: It's a tie!\n";
+    }
+
+    return 0;
+}
